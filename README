@@ -1,0 +1,9 @@
+# FileBox
+
+A simple file manager written in Rust.
+
+## Features
+- Browse directories
+- View files
+- Create folders
+- Search files
