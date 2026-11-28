@@ -81,7 +81,7 @@ SETTINGS
     echo "FileBox window not found; app log follows:" >&2
     cat "$WORK/app.log" >&2 || true
     ps aux >"$WORK/ps.log" || true
-    xdotool search --name '.*' >"$WORK/windows.log" 2>&1 || true
+    xwininfo -root -tree >"$WORK/windows.log" 2>&1 || true
     return 1
   fi
   sleep 3
