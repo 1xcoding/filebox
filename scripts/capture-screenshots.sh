@@ -17,6 +17,12 @@ CLICK_Y=${CLICK_Y:-200}
 DISPLAY_NUM=${DISPLAY_NUM:-99}
 
 WORK=$(mktemp -d)
+mkdir -p "$OUT"
+# Keep the logs next to the screenshots so failed CI runs can be diagnosed.
+save_logs() {
+  mkdir -p "$OUT/diagnostics"
+  cp "$WORK"/*.log "$OUT/diagnostics/" 2>/dev/null || true
+}
 export HOME="$WORK/home"
 export XDG_CONFIG_HOME="$WORK/config"
 export DISPLAY=":$DISPLAY_NUM"
@@ -43,11 +49,9 @@ head -c 350000 /dev/urandom > "$HOME/Pictures/holiday.jpg"
 printf '[package]\nname = "filebox"\nversion = "1.0.0"\n' > "$HOME/Projects/filebox/Cargo.toml"
 printf '# filebox\n\nA desktop file manager.\n' > "$HOME/Projects/filebox/README.md"
 
-mkdir -p "$OUT"
-
 Xvfb ":$DISPLAY_NUM" -screen 0 1280x800x24 >"$WORK/xvfb.log" 2>&1 &
 XVFB_PID=$!
-trap 'kill $XVFB_PID 2>/dev/null || true; rm -rf "$WORK"' EXIT
+trap 'save_logs; kill $XVFB_PID 2>/dev/null || true; rm -rf "$WORK"' EXIT
 sleep 2
 
 # capture <file-name> <theme> <click:0|1>
@@ -67,8 +71,19 @@ SETTINGS
 
   "$BIN" >"$WORK/app.log" 2>&1 &
   local pid=$!
-  local win
-  win=$(timeout 60 xdotool search --sync --onlyvisible --name '^FileBox$' | head -n 1)
+  local win=""
+  for _ in $(seq 60); do
+    win=$(xdotool search --name 'FileBox' 2>/dev/null | head -n 1 || true)
+    [ -n "$win" ] && break
+    sleep 1
+  done
+  if [ -z "$win" ]; then
+    echo "FileBox window not found; app log follows:" >&2
+    cat "$WORK/app.log" >&2 || true
+    ps aux >"$WORK/ps.log" || true
+    xdotool search --name '.*' >"$WORK/windows.log" 2>&1 || true
+    return 1
+  fi
   sleep 3
   if [ "$click" = 1 ]; then
     xdotool mousemove --window "$win" "$CLICK_X" "$CLICK_Y" click 1
