@@ -16,7 +16,6 @@ impl FileBoxApp {
             index: 0,
             cut: clipboard.cut,
             global_mode: None,
-            moved: Vec::new(),
             completed: 0,
             errors: Vec::new(),
         });

@@ -27,6 +27,8 @@ struct FileBoxApp {
     settings: Settings,
     path_edit: String,
     details_folder_stats: Option<(PathBuf, u64, usize)>,
+    locations: Vec<(&'static str, PathBuf)>,
+    drives: Vec<fsops::DriveInfo>,
     status: String,
     status_error: bool,
 }
@@ -51,6 +53,7 @@ mod parse_bool;
 mod path_label;
 mod perform_paste;
 mod refresh_entries;
+mod refresh_sidebar;
 mod save_bookmarks;
 mod save_settings;
 mod select;

@@ -94,3 +94,65 @@ mod tests {
         fs::remove_dir_all(&root).unwrap();
     }
 }
+
+#[cfg(test)]
+mod merge_and_preview_tests {
+    use super::*;
+
+    fn temp_root(name: &str) -> PathBuf {
+        let path = std::env::temp_dir().join(format!(
+            "filebox_merge_test_{}_{}",
+            std::process::id(),
+            name
+        ));
+        let _ = fs::remove_dir_all(&path);
+        fs::create_dir_all(&path).unwrap();
+        path
+    }
+
+    #[test]
+    fn folders_are_merged_according_to_conflict_mode() {
+        let root = temp_root("merge");
+        let source = root.join("src");
+        let destination = root.join("dst");
+        fs::create_dir_all(source.join("sub")).unwrap();
+        fs::create_dir_all(&destination).unwrap();
+        fs::write(source.join("a.txt"), b"new").unwrap();
+        fs::write(source.join("sub").join("b.txt"), b"b").unwrap();
+        fs::write(destination.join("a.txt"), b"old").unwrap();
+        fs::write(destination.join("keep.txt"), b"keep").unwrap();
+
+        // Merge the source tree into a folder that already has a.txt.
+        let merged = copy_path(&source, &destination, ConflictMode::Skip).unwrap();
+        assert_eq!(merged.copied, 1);
+        assert_eq!(merged.skipped, 1);
+        assert_eq!(fs::read_to_string(destination.join("a.txt")).unwrap(), "old");
+        assert_eq!(fs::read_to_string(destination.join("sub").join("b.txt")).unwrap(), "b");
+        assert_eq!(fs::read_to_string(destination.join("keep.txt")).unwrap(), "keep");
+
+        copy_path(&source, &destination, ConflictMode::Replace).unwrap();
+        assert_eq!(fs::read_to_string(destination.join("a.txt")).unwrap(), "new");
+        assert_eq!(fs::read_to_string(destination.join("keep.txt")).unwrap(), "keep");
+
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn preview_drops_incomplete_trailing_character() {
+        let root = temp_root("preview");
+        let file = root.join("text.txt");
+        // Each "é" is two bytes, so a 3-byte limit cuts the third character in half.
+        fs::write(&file, "ééé".as_bytes()).unwrap();
+        let (text, truncated) = read_text_preview(&file, 3).unwrap();
+        assert_eq!(text, "é");
+        assert!(truncated);
+
+        let (full, truncated) = read_text_preview(&file, 64).unwrap();
+        assert_eq!(full, "ééé");
+        assert!(!truncated);
+
+        fs::write(&file, [0xff, 0xfe, 0x00]).unwrap();
+        assert!(read_text_preview(&file, 64).is_err());
+        fs::remove_dir_all(&root).unwrap();
+    }
+}

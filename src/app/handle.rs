@@ -16,6 +16,7 @@ impl FileBoxApp {
             Command::Home => self.navigate(fsops::home_dir()),
             Command::Refresh => {
                 self.refresh_entries();
+                self.refresh_sidebar();
                 self.set_message("Folder updated", false);
             }
             Command::PathSubmit(text) => {
@@ -229,9 +230,11 @@ impl FileBoxApp {
             Command::ShowAbout => {
                 self.dialog = Some(Dialog::Info {
                     title: String::from("FileBox"),
-                    body: String::from(
-                        "File manager built with Rust and egui. Version 0.1.0.",
-                    ),
+                    body: String::from(concat!(
+                        "File manager built with Rust and egui. Version ",
+                        env!("CARGO_PKG_VERSION"),
+                        "."
+                    )),
                 });
             }
             Command::Close => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
