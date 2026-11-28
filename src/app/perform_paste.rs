@@ -39,22 +39,13 @@ impl FileBoxApp {
                     fsops::copy_path(&source, &target, mode)
                 };
                 match result {
-                    Ok(_) => {
-                        state.completed += 1;
-                        if state.cut {
-                            state.moved.push(source.clone());
-                        }
-                    }
+                    Ok(_) => state.completed += 1,
                     Err(error) => state.errors.push(error),
                 }
             }
             state.index += 1;
         }
 
-        if state.cut {
-            let (_, errors) = fsops::delete_paths(&state.moved);
-            state.errors.extend(errors);
-        }
         let verb = if state.cut { "Moved" } else { "Copied" };
         let mut message = format!("{} {} item(s)", verb, state.completed);
         if !state.errors.is_empty() {

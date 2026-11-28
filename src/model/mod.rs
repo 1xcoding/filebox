@@ -154,7 +154,6 @@ pub struct PasteState {
     pub index: usize,
     pub cut: bool,
     pub global_mode: Option<ConflictMode>,
-    pub moved: Vec<PathBuf>,
     pub completed: usize,
     pub errors: Vec<String>,
 }

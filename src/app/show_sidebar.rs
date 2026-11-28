@@ -7,11 +7,11 @@ impl FileBoxApp {
             .min_width(180.0)
             .show(ctx, |ui| {
                 ui.heading("Locations");
-                for (label, path) in fsops::quick_locations() {
+                for (label, path) in &self.locations {
                     ui.horizontal(|ui| {
                         icons::icon_widget(ui, icons::for_location(label));
-                        if ui.button(label).clicked() {
-                            commands.push(Command::Navigate(path));
+                        if ui.button(*label).clicked() {
+                            commands.push(Command::Navigate(path.clone()));
                         }
                     });
                 }
@@ -38,7 +38,7 @@ impl FileBoxApp {
                 }
                 ui.separator();
                 ui.heading("Drives");
-                for drive in fsops::drives() {
+                for drive in &self.drives {
                     let capacity = match (drive.free, drive.total) {
                         (Some(free), Some(total)) if total > 0 => format!(
                             "{} free of {}",

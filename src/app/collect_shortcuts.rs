@@ -40,6 +40,9 @@ impl FileBoxApp {
             if modifiers.alt && input.key_pressed(egui::Key::ArrowRight) {
                 commands.push(Command::Forward);
             }
+            if modifiers.alt && input.key_pressed(egui::Key::ArrowUp) {
+                commands.push(Command::Up);
+            }
             if modifiers.command && input.key_pressed(egui::Key::A) {
                 commands.push(Command::SelectAll);
             }

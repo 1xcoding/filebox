@@ -1,0 +1,32 @@
+name: Screenshots
+
+# Manual workflow: renders FileBox on a virtual display and uploads the
+# screenshots as an artifact, which are then committed to docs/screenshots.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev \
+            libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev libfontconfig1-dev \
+            xvfb xdotool imagemagick libgl1-mesa-dri
+      - name: Build
+        run: cargo build --release --locked
+      - name: Capture screenshots
+        run: scripts/capture-screenshots.sh "$RUNNER_TEMP/screenshots"
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots/*.png

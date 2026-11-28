@@ -27,10 +27,13 @@ impl FileBoxApp {
             settings,
             path_edit: start.display().to_string(),
             details_folder_stats: None,
+            locations: Vec::new(),
+            drives: Vec::new(),
             status: String::from("Ready"),
             status_error: false,
         };
         app.refresh_entries();
+        app.refresh_sidebar();
         app
     }
 }
