@@ -1,0 +1,1 @@
+pub(crate) const SHORTCUTS: &str = "F5 refresh\nF2 rename\nDelete delete selection\nEnter open selection\nBackspace go back\nAlt+Left go back\nAlt+Right go forward\nCtrl+A select all\nCtrl+C copy\nCtrl+X cut\nCtrl+V paste\nCtrl+Shift+N new folder\nEscape clear selection";
