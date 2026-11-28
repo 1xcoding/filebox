@@ -26,7 +26,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev \
             libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev libfontconfig1-dev \
-            xvfb xdotool imagemagick libgl1-mesa-dri x11-utils
+            xvfb xdotool imagemagick libgl1-mesa-dri x11-utils libxkbcommon-x11-0 libxkbcommon-x11-dev
       - name: Build
         run: cargo build --release --locked
       - name: Capture screenshots
