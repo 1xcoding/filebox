@@ -13,7 +13,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BIN=${BIN:-$ROOT/target/release/filebox}
 OUT=${1:-$ROOT/docs/screenshots}
 CLICK_X=${CLICK_X:-300}
-CLICK_Y=${CLICK_Y:-200}
+CLICK_Y=${CLICK_Y:-383}
 DISPLAY_NUM=${DISPLAY_NUM:-99}
 
 WORK=$(mktemp -d)
