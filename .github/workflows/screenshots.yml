@@ -4,6 +4,10 @@ name: Screenshots
 # screenshots as an artifact, which are then committed to docs/screenshots.
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/capture-screenshots.sh"
+      - ".github/workflows/screenshots.yml"
 
 permissions:
   contents: read
